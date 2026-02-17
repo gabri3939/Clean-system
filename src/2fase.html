@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Jogo Nave x Lixo - Fase 2</title>
+  <link rel="stylesheet" href="style/fase2.css" />
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@400;700&family=VT323&family=Audiowide&family=Bangers&display=swap"
+    rel="stylesheet" />
+</head>
+
+<body>
+  <!-- Música -->
+  <audio id="musica" loop autoplay>
+    <source src="assets/img/audio/WhatsApp-Audio-2025-09-15-at-11.42.02.mp3" type="audio/mpeg" />
+  </audio>
+
+  <!-- Fundo animado -->
+  <div id="fundo-estrelado"></div>
+
+  <!-- Contadores -->
+  <div id="contador-vidas">Vidas: 3</div>
+  <div id="contador-tempo">Tempo: 0s</div>
+
+  <!-- Canvas do jogo -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Modal Game Over -->
+  <div id="game-over-modal" style="display: none">
+    <div id="game-over-content">
+      <h2>Game Over!</h2>
+      <p>Você perdeu todas as suas vidas.</p>
+      <button onclick="window.location.href='tela-jogo.html'">
+        Jogar Novamente
+      </button>
+      <button onclick="window.location.href='index.html'">
+        Voltar ao Início
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================== WIN MODAL ===================== -->
+  <div id="win-modal" style="display: none">
+    <div id="win-modal-content">
+      <h2>Vitória!</h2>
+      <p>Você completou a fase com todas as vidas restantes!</p>
+      <button onclick="restartGame()">Jogar Novamente</button>
+      <button onclick="window.location.href='2fase.html'">
+        Voltar ao Início
+      </button>
+    </div>
+  </div>
+
+  <script src="scripts/fase2.js" defer></script>
+</body>
+
+</html>

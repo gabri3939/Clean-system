@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+   
+  <meta charset="UTF-8" />
+    <title>Clean System - Jogo</title>
+   
+  <link rel="stylesheet" href="style/style-jogo.css" />
+
+   
+  <script src="jquery.js"></script>
+   
+  <script defer src="scripts/script-jogo.js"></script>
+   
+  <link    
+    href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@400;700&family=VT323&family=Audiowide&family=Bangers&display=swap"
+        rel="stylesheet">
+
+</head>
+
+<body>
+
+
+      <div id="jogo-container">
+        <div id="fundo-estrelado"></div>
+        <img src="assets/img/nave.png" id="nave" alt="Nave" width="100px" height="60px" />
+
+            <div id="contador-vidas">Vidas: 3</div>
+
+            <div id="contador-tempo">Tempo: 0s</div>
+      </div>
+
+        <audio id="musica" loop>
+       
+    <source src="assets/img/audio/WhatsApp-Audio-2025-09-15-at-11.42.02.mp3" type="audio/mpeg" />
+     
+  </audio>
+
+      <div id="game-over-modal" style="display: none">
+        <div id="game-over-content">
+            <h2>Game Over!</h2>
+            <p>Você perdeu todas as suas vidas.</p>
+            <button onclick="window.location.reload()">Jogar Novamente</button>
+      <button onclick="window.location.href='index.html'">
+        Voltar ao Início
+      </button>
+    </div>
+  </div>
+
+  <div id="fase-msg" class="show"></div>
+</body>
+
+</html>

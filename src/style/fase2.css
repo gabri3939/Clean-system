@@ -1,0 +1,187 @@
+/* ===================== RESET E CONFIGURAÇÕES INICIAIS ===================== */
+body {
+  margin: 0;
+  overflow: hidden;
+  background-color: black;
+  font-family: "Press Start 2P", cursive;
+}
+
+/* ===================== FUNDO ESTRELAS ===================== */
+#fundo-estrelado {
+  position: absolute;
+  width: 100%;
+  height: 200%;
+  background-color: #000;
+  overflow: hidden;
+  animation: moverFundo 10s linear infinite;
+  z-index: 0;
+  border-radius: 8px;
+}
+
+/* --- CONTADORES E BOTÕES --- */
+#contador-vidas,
+#contador-tempo {
+  position: fixed;
+  left: 15px;
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+  z-index: 200;
+  background-color: rgba(0, 0, 0, 0.5);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-family: "Press Start 2P", cursive;
+}
+
+#contador-vidas {
+  top: 15px;
+  border: 1px solid #fff;
+}
+#contador-tempo {
+  top: 60px;
+}
+
+/* ===================== CANVAS ===================== */
+canvas {
+  position: relative;
+  z-index: 1;
+}
+
+/* ===================== MODAL GAME OVER ===================== */
+#game-over-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7);
+  justify-content: center;
+  align-items: center;
+  display: flex;
+  z-index: 100;
+}
+
+#game-over-content {
+  background-color: #333;
+  color: #fff;
+  padding: 30px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+  transform: scale(0.8);
+  animation: fadeInScale 0.5s forwards;
+}
+
+#game-over-content h2 {
+  margin-top: 0;
+  color: #ff4d4d;
+  font-size: 2.5em;
+}
+
+#game-over-content p {
+  font-size: 1.2em;
+  margin-top: 10px;
+}
+
+#game-over-content button {
+  background-color: #007bff;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 1.2em;
+  margin-top: 20px;
+  transition: background-color 0.3s ease;
+}
+
+#game-over-content button:hover {
+  background-color: #0056b3;
+}
+
+/* ===================== MODAL WIN ===================== */
+#win-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 128, 0, 0.8); /* fundo verde transparente */
+  justify-content: center;
+  align-items: center;
+  display: flex;
+  z-index: 9999; /* acima de tudo */
+}
+
+#win-modal-content {
+  background-color: #2e7d32; /* verde escuro */
+  color: #fff;
+  padding: 30px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 0 20px rgba(255, 255, 0, 0.8); /* brilho amarelo */
+  transform: scale(0.8);
+  animation: fadeInScaleWin 0.5s forwards;
+}
+
+#win-modal-content h2 {
+  margin-top: 0;
+  color: #ffeb3b; /* amarelo vivo */
+  font-size: 2.5em;
+}
+
+#win-modal-content p {
+  font-size: 1.2em;
+  margin-top: 10px;
+}
+
+#win-modal-content button {
+  background-color: #ffeb3b; /* amarelo */
+  color: #2e7d32; /* verde escuro texto */
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 1.2em;
+  margin: 10px;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+#win-modal-content button:hover {
+  background-color: #fff176; /* amarelo claro */
+  color: #1b5e20; /* verde mais escuro */
+}
+
+/* ===================== ANIMAÇÕES ===================== */
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeInScaleWin {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes moverFundo {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 -100%;
+  }
+}

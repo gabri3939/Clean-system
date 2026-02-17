@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Nave X Lixo — Curta (automático)</title>
+  <style>
+    :root {
+      --bg: #030417;
+      --accent: #7fe0ff;
+      --title: #20c000;
+      --titleX: #ff2b2b;
+      --ship: #d9c65a;
+      --debris: #6b6b6b;
+      --text: #e6f0ff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      background: var(--bg);
+      font-family: Inter, Segoe UI, Arial, sans-serif;
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    /* cena base */
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1s ease-in-out;
+    }
+
+    .scene.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .center {
+      max-width: 1100px;
+      padding: 24px;
+      text-align: center;
+    }
+
+    /* Poster / Cartaz (1) */
+    #scene1 .poster {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      filter: saturate(1.02) brightness(.95);
+    }
+
+    #scene1 .overlayTitle {
+      position: absolute;
+      top: 8vh;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10vw;
+      white-space: nowrap;
+      font-weight: 900;
+      letter-spacing: 6px;
+      text-shadow: 0 8px 30px rgba(0, 0, 0, .6);
+    }
+
+    #scene1 .overlayTitle span {
+      color: var(--title);
+    }
+
+    #scene1 .overlayTitle .x {
+      color: var(--titleX);
+      transform: scale(1.06);
+    }
+
+    /* Narração text style */
+    .narration {
+      font-size: clamp(18px, 2.6vw, 34px);
+      line-height: 1.35;
+      max-width: 920px;
+      padding: 12px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, .28), rgba(0, 0, 0, .45));
+      border-radius: 10px;
+      text-shadow: 0 6px 18px rgba(0, 0, 0, .6);
+    }
+
+    /* ------------------------------ */
+    /* Nave (Imagem) e Fogo */
+    /* ------------------------------ */
+
+    /* Container (mantido para compatibilidade com JS, mas escondido) */
+    .ship {
+      display: none;
+    }
+
+    .ship .window,
+    .ship .thruster {
+      display: none;
+    }
+
+    /* Novo estilo para a IMAGEM da Nave */
+    .ship-img {
+      position: absolute;
+      left: 50%;
+      bottom: 40px;
+      transform: translateX(-50%);
+      width: 140px;
+      /* Mantemos o width como o tamanho de referência */
+      /* REMOVIDO: height: 64px; -> o browser calculará a altura para manter a proporção */
+      height: auto;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, .6);
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    .flame {
+      position: absolute;
+      /* Ajuste de posição para que o centro do fogo (bottom: 50%) fique no meio da imagem da nave */
+      right: 50%;
+      bottom: 50px;
+      /* Posição ajustada para ficar logo abaixo da nave (base: 40px + 10px de offset) */
+      transform: translateX(50%);
+      /* Centraliza o fogo horizontalmente */
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, #fff 0%, #ffff00 20%, #ff4500 60%, #8b0000 100%);
+      opacity: 0;
+      z-index: 61;
+    }
+
+    /* Ajuste no posicionamento do fogo para a cena 4 (navinha menor e mais alta) */
+    #scene4 .flame {
+      bottom: 20px;
+      /* Um pouco mais baixo, já que a nave está em bottom: 6% */
+    }
+
+    @keyframes flamePulse {
+      from {
+        transform: scaleY(.6);
+        opacity: .8;
+      }
+
+      to {
+        transform: scaleY(1.2);
+        opacity: 1;
+      }
+    }
+
+    /* Stars */
+    .stars {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, .02) 0%, transparent 30%);
+      z-index: 0;
+    }
+
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: white;
+      border-radius: 50%;
+      opacity: .9;
+      filter: blur(.4px);
+    }
+
+    /* ------------------------------ */
+    /* Detritos (Imagens) */
+    /* ------------------------------ */
+    /* Estilo antigo (escondido) */
+    .debris {
+      display: none;
+    }
+
+    /* Novo estilo para a IMAGEM do Detrito */
+    .debris-img {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, .6);
+      opacity: 0.95;
+    }
+
+    /* mensagem final */
+    .final {
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    /* responsive tweaks */
+    @media (max-width:720px) {
+      #scene1 .overlayTitle {
+        font-size: 14vw;
+      }
+
+      .ship-img {
+        width: 110px;
+        /* REMOVIDO: height: 54px; -> o browser calculará a altura para manter a proporção */
+        height: auto;
+      }
+
+      .flame {
+        bottom: 50px;
+      }
+
+      #scene4 .flame {
+        bottom: 20px;
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+  <section id="scene1" class="scene visible">
+    <div class="poster" id="poster"></div>
+  </section>
+
+  <section id="scene2" class="scene">
+    <div class="center">
+      <div id="narr2" class="narration"></div>
+    </div>
+  </section>
+
+  <section id="scene3" class="scene">
+    <div class="center">
+      <div id="narr3" class="narration" style="margin-bottom:140px"></div>
+    </div>
+
+    <img src="assets/img/nave.png" alt="Nave Espacial" class="ship-img" id="ship">
+    <div class="flame" id="flame"></div>
+  </section>
+
+  <section id="scene4" class="scene">
+    <div class="stars" id="stars"></div>
+    <div class="center">
+      <div id="narr4" class="narration"></div>
+    </div>
+
+    <img src="assets/img/nave.png" alt="Nave Espacial" class="ship-img" id="ship2"
+      style="left:30%;bottom:6%;width:120px;transform:translateX(-50%) scale(.95);z-index:65">
+    <div class="flame" id="flame2"></div>
+  </section>
+
+  <section id="scene5" class="scene">
+    <div class="center">
+      <div id="narr5" class="narration final"></div>
+    </div>
+  </section>
+  <script>
+    /* --------------------------------------------------
+       FILME AUTOMÁTICO: preload imagem + sequência de cenas
+       --------------------------------------------------*/
+
+    const posterEl = document.getElementById('poster');
+    const sceneEls = {
+      s1: document.getElementById('scene1'),
+      s2: document.getElementById('scene2'),
+      s3: document.getElementById('scene3'),
+      s4: document.getElementById('scene4'),
+      s5: document.getElementById('scene5')
+    };
+
+    // Array com os caminhos das suas imagens de lixo
+    const DEBRIS_IMAGES = [
+      'assets/img/pilha.png',
+      'assets/img/garrafa_jogo.png',
+      'assets/img/lixo_jogo2.png'
+    ];
+
+    // textos da história
+    const texts = {
+      t2: 'Ano 2083 — A Terra respira mais devagar. Oceanos e órbitas carregam o peso do nosso descarte.',
+      t3: 'Nasce a nave experimental: não para recolher, mas para atravessar com segurança um mar de detritos.',
+      t4: 'Manobras precisas, desvios calculados — a nave dança entre fragmentos que poderiam destruir satélites e vidas.',
+      t5: 'Será esta a saída? Ou apenas a continuação de um erro que envelheceremos junto com o espaço?-Agora desvie dos lixos'
+    };
+
+    // util: mostra uma cena por X ms e executa callback quando entra
+    function showScene(el, ms = 4000, onEnter) {
+      // esconder todas
+      Object.values(sceneEls).forEach(s => s.classList.remove('visible'));
+      // mostrar a solicitada
+      el.classList.add('visible');
+      if (typeof onEnter === 'function') onEnter();
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    // digitar texto (máquina de escrever lenta)
+    function typeWriter(text, target, delay = 25) {
+      target.textContent = '';
+      let i = 0;
+      return new Promise(res => {
+        function step() {
+          if (i < text.length) { target.textContent += text[i++]; setTimeout(step, delay); }
+          else res();
+        }
+        step();
+      });
+    }
+
+    // preload imagem do poster; se falhar, usa fallback gradient
+    async function preloadPoster(src, timeout = 4000) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        let done = false;
+        const tidy = (ok) => { if (!done) { done = true; resolve(ok); } };
+        img.onload = () => tidy(true);
+        img.onerror = () => tidy(false);
+        img.src = src;
+        setTimeout(() => tidy(false), timeout);
+        // se carregou, aplicamos como background
+        img.onload = () => {
+          posterEl.style.backgroundImage = `url('${src}')`;
+          posterEl.style.backgroundSize = 'cover';
+          posterEl.style.backgroundPosition = 'center center';
+          tidy(true);
+        };
+      });
+    }
+
+    // cria estrelas espalhadas (visuais)
+    function makeStars(count = 120) {
+      const container = document.getElementById('stars');
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+        const size = Math.random() * 2 + .6;
+        s.style.width = size + 'px';
+        s.style.height = size + 'px';
+        s.style.left = Math.random() * 100 + '%';
+        s.style.top = Math.random() * 100 + '%';
+        s.style.opacity = (Math.random() * 0.7 + 0.3).toFixed(2);
+        container.appendChild(s);
+      }
+    }
+
+    // CRIA DETRITOS AGORA USANDO IMAGENS (IMG TAG)
+    function spawnDebris(n = 18) {
+      const container = document.getElementById('scene4');
+      const arr = [];
+      for (let i = 0; i < n; i++) {
+        const d = document.createElement('img'); // Criando uma tag <img>
+
+        // Seleciona uma imagem de lixo aleatória (pilha, garrafa ou lixo_jogo2)
+        const randomIndex = Math.floor(Math.random() * DEBRIS_IMAGES.length);
+        d.src = DEBRIS_IMAGES[randomIndex];
+        d.className = 'debris-img'; // Usando o novo estilo para imagem
+
+        // Atribui uma rotação inicial aleatória para diversificar
+        const initialRotate = Math.random() * 360;
+        d.style.transform = `rotate(${initialRotate}deg)`;
+
+        // posição inicial ao redor da tela (em porcentagem)
+        const left = Math.random() * 100;
+        const top = 40 + Math.random() * 50; // entre metade e topo para passar pela nave
+        d.style.left = left + '%';
+        d.style.top = top + '%';
+
+        // escala aleatória
+        const scale = 0.6 + Math.random() * 1.2;
+        d.style.transform += ` scale(${scale})`; // Adiciona escala
+
+        container.appendChild(d);
+        arr.push(d);
+      }
+      return arr;
+    }
+
+    // iniciar animação da nave (decolagem)
+    // O JS usa o ID 'ship' para a imagem da nave e 'flame' para o fogo
+    function startShipLaunch(shipEl, flameEl) {
+      shipEl.style.animation = 'none';
+      void shipEl.offsetWidth;
+      shipEl.style.animation = 'shipFly 6s cubic-bezier(.16,.9,.2,1) forwards';
+      flameEl.style.animation = 'flamePulse .12s infinite alternate';
+    }
+
+    // inicia animação da nave no espaço
+    function startShipSpace(shipEl, flameEl) {
+      shipEl.style.animation = 'shipArc 7s ease-in-out forwards';
+      flameEl.style.animation = 'flamePulse .12s infinite alternate';
+    }
+
+    // adiciona regras @keyframes no documento (mantidas)
+    function injectKeyframes() {
+      if (document.getElementById('film-keyframes')) return;
+      const css = `
+      @keyframes shipFly{
+        0%{ transform: translateX(-50%) translateY(0) rotate(0) scale(1); }
+        25%{ transform: translateX(-40%) translateY(-18vh) rotate(-6deg) scale(1); }
+        55%{ transform: translateX(-60%) translateY(-48vh) rotate(8deg) scale(.95); }
+        100%{ transform: translateX(-50%) translateY(-140vh) rotate(0) scale(.6); }
+      }
+
+      @keyframes shipArc{
+        0%{ transform: translateX(-50%) translateY(0) rotate(0) scale(1); }
+        20%{ transform: translateX(-30%) translateY(-8vh) rotate(-8deg) scale(.98); }
+        40%{ transform: translateX(-65%) translateY(-22vh) rotate(10deg) scale(.96); }
+        60%{ transform: translateX(-20%) translateY(-46vh) rotate(-6deg) scale(.88); }
+        100%{ transform: translateX(-50%) translateY(-120vh) rotate(0) scale(.7); }
+      }
+      `;
+      const style = document.createElement('style');
+      style.id = 'film-keyframes';
+      style.textContent = css;
+      document.head.appendChild(style);
+    }
+
+    // anima cada detrito com trajetórias diferentes
+    function startDebrisAnimations(debrisArr) {
+      debrisArr.forEach((d, i) => {
+        const dur = 4500 + Math.random() * 5000;
+        const delay = Math.random() * 800;
+        const xMove = (Math.random() > 0.5 ? 1 : -1) * (30 + Math.random() * 60);
+        const rotate = parseFloat(d.style.transform.match(/rotate\((.*?)deg\)/)[1] || 0) + (Math.random() * 720 * (Math.random() > 0.5 ? 1 : -1));
+
+        d.style.transition = `transform ${dur}ms cubic-bezier(.2,.9,.2,1) ${delay}ms, opacity 800ms ${delay}ms`;
+        // will move upward while drifting sideways and rotating
+        requestAnimationFrame(() => {
+          // Atualiza a transformação, mantendo a escala
+          const scaleMatch = d.style.transform.match(/scale\((.*?)\)/);
+          const currentScale = scaleMatch ? scaleMatch[1] : 1;
+          d.style.transform = `translate(${xMove}px, -${80 + Math.random() * 120}px) rotate(${rotate}deg) scale(${currentScale})`;
+          d.style.opacity = 1;
+        });
+      });
+    }
+
+    // ---- sequência do filme (async) ----
+    async function playFilm() {
+      injectKeyframes();
+
+      // preload poster image
+      const ok = await preloadPoster('tela-index.png', 3500);
+      if (!ok) {
+        posterEl.style.background = 'linear-gradient(180deg,#1b2130,#0b1630)';
+        console.warn('Poster não carregou: verifique se "tela-index.png" está na mesma pasta do HTML ou ajuste o caminho.');
+      }
+
+      await showScene(sceneEls.s1, 3500);
+
+      await showScene(sceneEls.s2, 1200, () => { });
+      await typeWriter(texts.t2, document.getElementById('narr2'), 16);
+      await new Promise(r => setTimeout(r, 2000));
+
+      // Cena 3: Decolagem
+      await showScene(sceneEls.s3, 600, () => { });
+      await showScene(sceneEls.s3, 3800, () => {
+        startShipLaunch(document.getElementById('ship'), document.getElementById('flame'));
+        typeWriter(texts.t3, document.getElementById('narr3'), 16);
+      });
+
+      // Cena 4: Espaço com detritos
+      makeStars(140);
+      const debris = spawnDebris(24);
+
+      await showScene(sceneEls.s4, 400, () => { });
+      await showScene(sceneEls.s4, 5400, () => {
+        startShipSpace(document.getElementById('ship2'), document.getElementById('flame2'));
+        startDebrisAnimations(debris);
+        typeWriter(texts.t4, document.getElementById('narr4'), 16);
+      });
+
+      // Cena 5: final reflexivo
+      await showScene(sceneEls.s5, 400, () => { });
+      await showScene(sceneEls.s5, 4200, () => {
+        typeWriter(texts.t5, document.getElementById('narr5'), 16);
+      });
+
+      // fim
+      setTimeout(() => {
+        window.location.href = "tela-jogo.html";
+      }, 4000);
+    }
+    playFilm();
+
+  </script>
+</body>
+
+</html>

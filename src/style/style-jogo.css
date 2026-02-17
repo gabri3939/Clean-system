@@ -1,0 +1,226 @@
+/* Reset e configurações iniciais */
+body {
+  margin: 0;
+  overflow: hidden;
+  background-color: black;
+  font-family: "Press Start 2P", cursive;
+}
+
+/* Container do jogo */
+#jogo-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Fundo com estrelas animadas */
+#fundo-estrelado {
+  position: absolute;
+  width: 100%;
+  height: 200%;
+  background-color: #000;
+  overflow: hidden;
+  animation: moverFundo 10s linear infinite;
+  z-index: 0;
+  border-radius: 8px;
+}
+
+/* Animação do fundo subindo */
+@keyframes moverFundo {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+/* Estrelas individuais */
+.estrela {
+  position: absolute;
+  background-color: white;
+  border-radius: 50%;
+  opacity: 0.8;
+  animation: brilho 3s infinite ease-in-out;
+}
+
+@keyframes brilho {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Animação de queda das estrelas */
+@keyframes falling-star {
+  0% {
+    transform: translateY(-5%);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105vh);
+    opacity: 0;
+  }
+}
+
+/* Nave do jogador */
+#nave {
+  position: absolute;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 70px;
+  height: 70px;
+  border-radius: 100%;
+  box-shadow: 0 0 20px rgba(0, 123, 255, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 30px;
+  color: #fff;
+  user-select: none;
+  transition: left 0.05s linear, top 0.05s linear;
+  z-index: 10;
+}
+
+#nave::before {
+  content: "🚀";
+}
+
+/* --- OBSTÁCULOS --- */
+@keyframes falling-obstacle-top {
+  0% {
+    top: -150px;
+    opacity: 1;
+  }
+  100% {
+    top: calc(100vh + 150px);
+    opacity: 1;
+  }
+}
+
+.obstaculo {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  animation-name: falling-obstacle-top;
+  animation-timing-function: linear;
+  z-index: 5;
+}
+
+.obstaculo.lixo-padrao {
+  background-image: url("../assets/img/lixo_jogo2.png");
+}
+.obstaculo.garrafa-lixo {
+  background-image: url("../assets/img/garrafa_jogo.png");
+}
+
+.obstaculo.pilha-lixo {
+  background-image: url("../assets/img/pilha.png");
+}
+
+/* --- CONTADORES E BOTÕES --- */
+#contador-vidas,
+#contador-tempo {
+  position: fixed;
+  left: 15px;
+  color: #fff;
+  font-size: 18px;
+  font-weight: bold;
+  z-index: 200;
+  background-color: rgba(0, 0, 0, 0.5);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-family: "Press Start 2P", cursive;
+}
+
+#contador-vidas {
+  top: 15px;
+  border: 1px solid #fff;
+}
+#contador-tempo {
+  top: 60px;
+}
+
+/* Mensagem de Transição de Fase */
+#fase-msg {
+  display: none; /* só aparece quando precisa */
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  color: rgb(218, 87, 11);
+  font-size: 40px;
+  font-family: "Press Start 2P", cursive;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  pointer-events: none; /* permite clicar em links por trás */
+}
+
+/* --- MODAL GAME OVER --- */
+#game-over-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7);
+  justify-content: center;
+  align-items: center;
+  z-index: 100;
+}
+
+#game-over-content {
+  background-color: #333;
+  color: #fff;
+  padding: 30px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 0 20px rgba(255, 0, 0, 0.8);
+  transform: scale(0.8);
+  animation: fadeInScale 0.5s forwards;
+}
+
+#game-over-content h2 {
+  margin-top: 0;
+  color: #ff4d4d;
+  font-size: 2.5em;
+}
+
+#game-over-content button {
+  background-color: #007bff;
+  color: white;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 1.2em;
+  margin-top: 20px;
+  transition: background-color 0.3s ease;
+}
+
+#game-over-content button:hover {
+  background-color: #0056b3;
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
